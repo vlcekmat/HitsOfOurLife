@@ -26,6 +26,25 @@ video{width:100%;height:100%;object-fit:cover}
 .playing .disc{animation:spin 2.5s linear infinite}
 @keyframes spin{to{transform:rotate(1turn)}}
 @media(prefers-reduced-motion:reduce){.playing .disc{animation:none}}
+button.link{background:none;color:#cfc8b6;font-size:18px;font-weight:500;padding:12px;text-decoration:underline}
+#names{width:100%;display:grid;gap:12px}
+input{font:inherit;font-size:22px;width:100%;padding:16px 18px;border-radius:14px;border:2px solid #5d706c;background:#0f1817;color:#f6ecd9;-webkit-user-select:text;user-select:text}
+#turn{justify-content:flex-start;gap:16px;padding-bottom:110px}
+#turn .player{display:flex;align-items:center;gap:16px;text-align:left}
+#turn .player .disc{width:76px;flex:none}
+#turn .player .disc::after{width:4px;height:10px;left:36px;top:18px}
+#line{width:100%;display:grid;gap:8px}
+.tcard{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;text-align:left;background:#f6ecd9;color:#1d2b2a;border-radius:14px;padding:12px 16px}
+.tcard b{font-size:28px;font-variant-numeric:tabular-nums}
+.tcard span{font-size:17px;line-height:1.25;min-width:0;overflow-wrap:anywhere}
+button.slot{padding:12px;font-size:18px;background:transparent;color:#cfc8b6;border:2px dashed #5d706c;border-radius:14px}
+button.slot[aria-pressed=true]{background:#f2a541;color:#1d2b2a;border:2px solid #f2a541}
+#confirmBar{position:fixed;left:0;right:0;bottom:0;padding:16px 24px max(16px,env(safe-area-inset-bottom));background:#1d2b2a;border-top:1px solid #5d706c}
+#confirmBar button{max-width:412px}
+.bigcard{width:min(100%,300px);aspect-ratio:1;background:#f6ecd9;border-radius:24px;padding:24px;display:flex;flex-direction:column;justify-content:space-between;align-items:center}
+.bigcard p{color:#1d2b2a;font-weight:600}.bigcard b{font-size:76px;line-height:1;color:#1d2b2a}
+.right #verdict{color:#a6d98a}.wrong #verdict{color:#ffc0a3}
+#standing{white-space:pre-line}
 #msg{color:#ffc0a3;min-height:28px}
 </style>
 </head>
@@ -34,7 +53,9 @@ video{width:100%;height:100%;object-fit:cover}
  <div class="disc"></div>
  <h1>Hity našeho života</h1>
  <p>Povolte prosím kameru a pohyb telefonu, až se zeptá.</p>
- <button id="go">Začít hrát</button>
+ <button id="resume" hidden>Pokračovat ve hře</button>
+ <button id="go">Hrát s kartami</button>
+ <button id="goDigital">Hrát bez karet</button>
  <p id="startMsg" role="alert"></p>
 </section>
 <section id="scan" hidden>
@@ -49,7 +70,31 @@ video{width:100%;height:100%;object-fit:cover}
  <button id="play">Přehrát</button>
  <button id="next" class="quiet">Další karta</button>
 </section>
+<section id="setup" hidden>
+ <h2>Kdo hraje?</h2>
+ <div id="names"></div>
+ <button id="addPlayer" class="quiet">Přidat hráče</button>
+ <button id="deal">Rozdat karty</button>
+ <button id="setupBack" class="link">Zpět</button>
+</section>
+<section id="turn" hidden>
+ <header><h2 id="who"></h2><p id="score"></p></header>
+ <div class="player"><div class="disc"></div><p id="turnHint" role="status"></p></div>
+ <button id="turnPlay"></button>
+ <button id="skip" class="quiet" hidden>Jiná písnička</button>
+ <p id="ask">Kam písnička patří? Klepněte na místo.</p>
+ <div id="line"></div>
+ <button id="toMenu" class="link">Menu</button>
+ <div id="confirmBar" hidden><button id="confirm">Potvrdit</button></div>
+</section>
+<section id="reveal" hidden>
+ <h2 id="verdict"></h2>
+ <div class="bigcard"><p id="rArtist"></p><b id="rYear"></b><p id="rName"></p></div>
+ <p id="standing"></p>
+ <button id="nextTurn"></button>
+</section>
 <script src="jsQR.js"></script>
-<script src="app.js"></script>
+<script src="app.js?v=2"></script>
+<script src="digital.js?v=2"></script>
 </body>
 </html>

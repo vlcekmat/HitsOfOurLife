@@ -1,4 +1,4 @@
-"""Turn songList.csv into docs/songs.json (for the app) and cards.pdf (for printing).
+"""Turn songList.csv into docs/songs.json and docs/cards.json (for the app) and cards.pdf (for printing).
 
 Run: .venv/bin/python build.py
 Blank `id` and `apple_id` cells are filled in. Never change an id that is already printed.
@@ -151,6 +151,9 @@ def main():
     out.write_text(json.dumps({s['id']: urls[s['id']] for s in songs if s['id'] in urls}, indent=1) + '\n')
 
     ready = [s for s in songs if s['id'] in urls]
+    # Titles and years for playing without printed cards.
+    (DOCS / 'cards.json').write_text(json.dumps(
+        {s['id']: [s['name'], s['interpret'], int(s['year'])] for s in ready}, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
     page = ROOT / 'cards.html'
     page.write_text(cards_html(ready), encoding='utf-8')
     subprocess.run([CHROME, '--headless', '--disable-gpu', '--no-pdf-header-footer',
