@@ -39,11 +39,22 @@ function offerResume() { $('resume').hidden = !saved(); }
 
 /* Who is playing */
 function addName(value = '') {
-  const i = el('input');
+  const row = el('div', 'name'), i = el('input'), x = el('button', 'remove', '✕');
   i.value = value; i.maxLength = 14; i.autocomplete = 'off';
-  i.placeholder = i.ariaLabel = `Hráč ${$('names').children.length + 1}`;
-  $('names').append(i);
-  $('addPlayer').hidden = $('names').children.length >= maxPlayers();
+  x.onclick = () => { row.remove(); renumber(); };
+  row.append(i, x);
+  $('names').append(row);
+  renumber();
+}
+function renumber() {
+  const rows = [...$('names').children];
+  rows.forEach((row, n) => {
+    const [i, x] = row.children;
+    i.placeholder = i.ariaLabel = `Hráč ${n + 1}`;
+    x.ariaLabel = `Odebrat hráče ${n + 1}`;
+    x.hidden = rows.length <= 2;             // a game needs two players
+  });
+  $('addPlayer').hidden = rows.length >= maxPlayers();
 }
 
 async function openDigital(next) {
@@ -68,13 +79,13 @@ $('resume').onclick = () => openDigital(() => {
   view = digitalView;
   game.result ? showReveal() : startTurn();
 });
-$('addPlayer').onclick = () => { addName(); $('names').lastChild.focus(); };
+$('addPlayer').onclick = () => { addName(); $('names').lastChild.firstChild.focus(); };
 $('setupBack').onclick = menu;
 $('toMenu').onclick = menu;
 function menu() { audio.pause(); state = 'start'; offerResume(); show('start'); }
 
 $('deal').onclick = () => {
-  const inputs = [...$('names').children];
+  const inputs = [...$('names').querySelectorAll('input')];
   let names = inputs.map(i => i.value.trim());
   // Blank boxes are ignored once two people are named; otherwise they become "Hráč 1" and so on.
   names = names.filter(Boolean).length >= 2 ? names.filter(Boolean) : names.map((n, i) => n || `Hráč ${i + 1}`);
