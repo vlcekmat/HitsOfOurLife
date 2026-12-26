@@ -22,8 +22,9 @@ function shuffle(a) {
 }
 const year = id => cards[id][2];
 const player = () => game.players[game.turn];
-// Everyone can hold 9 cards at once, so there must be at least one more to draw.
-const maxPlayers = () => Math.min(6, Math.floor((Object.keys(cards).length - 1) / (GOAL - 1)));
+// No fixed limit; only the deck itself sets one (147 players with 1,331 songs),
+// because everyone can hold 9 cards at once and there must be one more to draw.
+const maxPlayers = () => Math.floor((Object.keys(cards).length - 1) / (GOAL - 1));
 
 /* Saving, so a locked phone or a reload does not lose the game */
 function save() { try { localStorage.setItem(SAVE, JSON.stringify(game)); } catch {} }
