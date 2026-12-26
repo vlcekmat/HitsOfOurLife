@@ -1,6 +1,7 @@
-"""Turn songList.csv into docs/songs.json and docs/cards.json (for the app) and cards.pdf (for printing).
+"""Turn songList.csv into docs/songs.json and docs/cards.json (for the app) .
 
-Run: .venv/bin/python build.py
+Run: .venv/bin/python build.py            (update the app)
+     .venv/bin/python build.py --cards    (also remake cards.pdf for printing)
 Blank `id` and `apple_id` cells are filled in. Never change an id that is already printed.
 To use your own recording, save it as docs/audio/<id>.m4a or .mp3.
 """
@@ -154,11 +155,13 @@ def main():
     # Titles and years for playing without printed cards.
     (DOCS / 'cards.json').write_text(json.dumps(
         {s['id']: [s['name'], s['interpret'], int(s['year'])] for s in ready}, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
-    page = ROOT / 'cards.html'
-    page.write_text(cards_html(ready), encoding='utf-8')
-    subprocess.run([CHROME, '--headless', '--disable-gpu', '--no-pdf-header-footer',
-                    f"--print-to-pdf={ROOT / 'cards.pdf'}", page.as_uri()], check=True, capture_output=True, timeout=60)
-    print(f'{len(ready)} of {len(songs)} songs are ready. Cards: cards.pdf')
+    print(f'{len(ready)} of {len(songs)} songs are ready.')
+    if '--cards' in sys.argv[1:]:
+        page = ROOT / 'cards.html'
+        page.write_text(cards_html(ready), encoding='utf-8')
+        subprocess.run([CHROME, '--headless', '--disable-gpu', '--no-pdf-header-footer',
+                        f"--print-to-pdf={ROOT / 'cards.pdf'}", page.as_uri()], check=True, capture_output=True, timeout=300)
+        print('Cards remade: cards.pdf')
     for s, why in problems:
         print(f"SKIPPED {s['id']} {s['name']}: {why}")
 
